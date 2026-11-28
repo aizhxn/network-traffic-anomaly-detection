@@ -77,17 +77,11 @@ The web application supports:
 
 ### System Architecture
 
-![System Architecture](results/system_architecture.png)
+![System Architecture](Docs/system_architecture.png)
 
 ### Web Application Interface
 
-![Application Interface](results/application_interface.png)
-
-### Model Performance
-
-![Model Performance](results/model_performance.png)
-
-*Replace the image paths above with the actual names of the uploaded files.*
+![Application Interface](Docs/interface.png)
 
 ## Team Contributions
 
@@ -106,7 +100,7 @@ Other project responsibilities:
 
 **Project Title:** Development of an AI Model for Network Traffic Analysis (Anomaly Detection)
 
-**Degree Program:** 6B06303 — Network Security
+**Degree Program:** Network Security
 
 **University:** International Information Technology University (IITU), Kazakhstan
 
