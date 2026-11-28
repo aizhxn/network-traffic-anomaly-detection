@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live Monitor | Network AI Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Montserrat',sans-serif;color:#eaffff;background:url('/static/bg.png') center/cover no-repeat fixed;min-height:100vh}
+    .site-header{position:fixed;top:0;left:0;right:0;height:58px;z-index:9999;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(0,0,0,.8);border-bottom:1px solid rgba(0,255,255,.25);backdrop-filter:blur(6px)}
+    .brand{font-size:20px;font-weight:700;color:#bffcff}
+    .nav a{color:#eaffff;text-decoration:none;margin-left:16px;font-weight:600;padding:6px 10px;border-radius:6px;transition:.2s}
+    .nav a:hover,.nav a.active{background:rgba(0,255,255,.3);color:#00161c}
+    .overlay{position:fixed;inset:0;background:rgba(0,10,20,.78);z-index:0}
+    .container{position:relative;z-index:1;width:min(1100px,94vw);margin:80px auto 60px;padding:0 10px}
+    .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+    .page-title{font-size:1.6rem;font-weight:700;color:#00eaff;display:flex;align-items:center;gap:10px}
+    .live-dot{width:12px;height:12px;background:#f45c43;border-radius:50%;animation:livepulse 1.2s infinite}
+    @keyframes livepulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(244,92,67,.6)}50%{opacity:.7;box-shadow:0 0 0 6px rgba(244,92,67,0)}}
+    .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .btn{padding:10px 22px;font-size:.9rem;font-weight:600;border:none;border-radius:9px;cursor:pointer;transition:.25s;font-family:'Montserrat',sans-serif}
+    .btn-start{background:linear-gradient(135deg,#11998e,#38ef7d);color:#001a10}
+    .btn-start:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(56,239,125,.35)}
+    .btn-stop{background:linear-gradient(135deg,#eb3349,#f45c43);color:#fff}
+    .btn-stop:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(244,92,67,.35)}
+    .btn-clear{background:rgba(255,255,255,.08);color:#eaffff;border:1px solid rgba(0,255,255,.25)}
+    .btn-clear:hover{background:rgba(255,255,255,.15)}
+    .speed-select{background:rgba(0,0,0,.6);color:#00eaff;border:1px solid rgba(0,255,255,.35);padding:9px 14px;border-radius:9px;font-size:.88rem;font-weight:600;font-family:'Montserrat',sans-serif;cursor:pointer}
+    .stats-bar{display:flex;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+    .stat-pill{background:rgba(0,0,0,.65);border:1px solid rgba(0,255,255,.2);border-radius:12px;padding:12px 20px;min-width:130px;backdrop-filter:blur(4px)}
+    .stat-pill .val{font-size:1.5rem;font-weight:700;color:#00eaff}
+    .stat-pill .lbl{font-size:.72rem;color:#6aacb8;margin-top:2px;letter-spacing:.4px}
+    .stat-pill.green .val{color:#38ef7d}
+    .stat-pill.red .val{color:#f45c43}
+    .main-grid{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+    @media(max-width:800px){.main-grid{grid-template-columns:1fr}}
+    .latest-card{background:rgba(0,0,0,.8);border-radius:16px;padding:24px;border:2px solid rgba(0,255,255,.2);min-height:260px;transition:border-color .4s}
+    .latest-card.is-attack{border-color:rgba(244,92,67,.6)}
+    .latest-card.is-normal{border-color:rgba(56,239,125,.5)}
+    .latest-title{font-size:.8rem;color:#5a9aaa;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+    .verdict{font-size:2rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+    .verdict.attack{color:#f45c43}
+    .verdict.normal{color:#38ef7d}
+    .conf-row{font-size:.9rem;color:#a0ccd4;margin-bottom:18px}
+    .conf-num{font-weight:700;color:#fff}
+    .mini-bar-row{margin:8px 0}
+    .mini-bar-label{display:flex;justify-content:space-between;font-size:.78rem;color:#7fbfca;margin-bottom:4px}
+    .mini-bar-bg{background:rgba(255,255,255,.08);border-radius:6px;height:12px;overflow:hidden}
+    .mini-bar-fill{height:100%;border-radius:6px;transition:width .4s}
+    .mini-normal{background:linear-gradient(90deg,#11998e,#38ef7d)}
+    .mini-attack{background:linear-gradient(90deg,#eb3349,#f45c43)}
+    .feat-mini-list{margin-top:16px}
+    .feat-mini-title{font-size:.78rem;color:#5a9aaa;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+    .feat-mini-item{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:7px;margin-bottom:5px;background:rgba(255,255,255,.04);font-size:.82rem}
+    .feat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .feat-dot-attack{background:#f45c43}
+    .feat-dot-normal{background:#38ef7d}
+    .feat-dot-neutral{background:#00eaff}
+    .feat-mini-name{color:#bffaff;font-weight:600;min-width:180px}
+    .feat-mini-val{color:#7fbfca;margin-left:auto}
+    .feat-mini-pct{color:#00eaff;font-weight:700;font-size:.78rem;width:40px;text-align:right}
+    .history-card{background:rgba(0,0,0,.8);border-radius:16px;padding:20px;border:1px solid rgba(0,255,255,.15)}
+    .history-title{font-size:.85rem;color:#00eaff;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px}
+    .history-list{max-height:480px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(0,255,255,.3) transparent}
+    .history-list::-webkit-scrollbar{width:4px}
+    .history-list::-webkit-scrollbar-thumb{background:rgba(0,255,255,.3);border-radius:2px}
+    .history-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;margin-bottom:6px;border:1px solid rgba(255,255,255,.05);animation:fadeIn .35s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+    .hi-attack{background:rgba(244,92,67,.1);border-color:rgba(244,92,67,.2)}
+    .hi-normal{background:rgba(56,239,125,.07);border-color:rgba(56,239,125,.15)}
+    .hi-icon{font-size:1.1rem;flex-shrink:0}
+    .hi-label{font-weight:700;font-size:.85rem;flex:1}
+    .hi-label.attack{color:#f45c43}
+    .hi-label.normal{color:#38ef7d}
+    .hi-conf{font-size:.78rem;color:#7fbfca}
+    .hi-proto{font-size:.78rem;color:#4a8a95;background:rgba(0,255,255,.08);padding:2px 7px;border-radius:5px}
+    .hi-time{font-size:.72rem;color:#3a6a75;margin-left:auto;flex-shrink:0}
+    .empty-state{text-align:center;padding:60px 20px;color:#3a6a75}
+    .empty-icon{font-size:3rem;margin-bottom:12px}
+    .empty-text{font-size:.95rem}
+    .spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(0,255,255,.3);border-top-color:#00eaff;border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .status-bar{font-size:.82rem;color:#4a8a95;display:flex;align-items:center;gap:8px;margin-top:8px}
+    .log-card{margin-top:18px;background:rgba(0,0,0,.75);border-radius:14px;padding:16px 20px;border:1px solid rgba(0,255,255,.1)}
+    .log-title{font-size:.8rem;color:#3a8a95;text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+    .log-feed{font-family:'Courier New',monospace;font-size:.78rem;color:#4abac8;max-height:100px;overflow-y:auto;line-height:1.8;scrollbar-width:thin;scrollbar-color:rgba(0,255,255,.2) transparent}
+    .log-feed::-webkit-scrollbar{width:3px}
+    .log-attack{color:#f45c43}
+    .log-normal{color:#38ef7d}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">Network AI Detector</div>
+    <nav class="nav">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('predict_page') }}">Predict</a>
+      <a href="{{ url_for('features_page') }}">Features</a>
+      <a href="{{ url_for('live_page') }}" class="active">&#128308; Live</a>
+      <a href="{{ url_for('results') }}">Results</a>
+      <a href="{{ url_for('about_page') }}">About</a>
+    </nav>
+  </header>
+
+  <div class="overlay"></div>
+
+  <div class="container">
+    <div class="page-header">
+      <div class="page-title">
+        <div class="live-dot" id="live-dot" style="opacity:.3"></div>
+        Live Network Monitor
+      </div>
+      <div class="controls">
+        <select class="speed-select" id="speed-select">
+          <option value="1500">Fast (1.5s)</option>
+          <option value="2500" selected>Normal (2.5s)</option>
+          <option value="4000">Slow (4s)</option>
+        </select>
+        <button class="btn btn-start" id="btn-start" onclick="startMonitor()">&#9654; Start</button>
+        <button class="btn btn-stop" id="btn-stop" onclick="stopMonitor()" style="display:none">&#9646;&#9646; Stop</button>
+        <button class="btn btn-clear" onclick="clearHistory()">&#128465; Clear</button>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-pill">
+        <div class="val" id="stat-total">0</div>
+        <div class="lbl">Total</div>
+      </div>
+      <div class="stat-pill green">
+        <div class="val" id="stat-normal">0</div>
+        <div class="lbl">Normal</div>
+      </div>
+      <div class="stat-pill red">
+        <div class="val" id="stat-attack">0</div>
+        <div class="lbl">Attack</div>
+      </div>
+      <div class="stat-pill">
+        <div class="val" id="stat-rate">&#8211;</div>
+        <div class="lbl">Attack Rate</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div>
+        <div class="latest-card" id="latest-card">
+          <div class="latest-title">&#9889; LATEST RESULT</div>
+          <div class="empty-state" id="empty-state">
+            <div class="empty-icon">&#128225;</div>
+            <div class="empty-text">Press Start to begin live monitoring</div>
+          </div>
+          <div id="latest-content" style="display:none">
+            <div class="verdict" id="verdict-text">&#8211;</div>
+            <div class="conf-row">Confidence: <span class="conf-num" id="conf-num">&#8211;</span></div>
+            <div class="mini-bar-row">
+              <div class="mini-bar-label"><span>Normal</span><span id="prob-normal-val">&#8211;</span></div>
+              <div class="mini-bar-bg"><div class="mini-bar-fill mini-normal" id="bar-normal" style="width:0%"></div></div>
+            </div>
+            <div class="mini-bar-row">
+              <div class="mini-bar-label"><span>Attack</span><span id="prob-attack-val">&#8211;</span></div>
+              <div class="mini-bar-bg"><div class="mini-bar-fill mini-attack" id="bar-attack" style="width:0%"></div></div>
+            </div>
+            <div class="feat-mini-list">
+              <div class="feat-mini-title">Top Contributing Features</div>
+              <div id="feat-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="log-card">
+          <div class="log-title">&#128253; Activity Log</div>
+          <div class="log-feed" id="log-feed">Idle...</div>
+        </div>
+
+        <div class="status-bar">
+          <span id="status-spinner" style="display:none"><span class="spinner"></span></span>
+          <span id="status-text" style="color:#3a6a75">Stopped</span>
+        </div>
+      </div>
+
+      <div class="history-card">
+        <div class="history-title">&#128220; Recent Detections</div>
+        <div class="history-list" id="history-list">
+          <div class="empty-state" style="padding:30px 10px">
+            <div class="empty-icon" style="font-size:1.8rem">&#128336;</div>
+            <div class="empty-text" style="font-size:.82rem">History is empty</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let intervalId = null;
+    let stats = { total: 0, normal: 0, attack: 0 };
+    let running = false;
+    let sampleCount = 0;
+
+    function getSpeed() {
+      return parseInt(document.getElementById('speed-select').value);
+    }
+
+    function startMonitor() {
+      if (running) return;
+      running = true;
+      document.getElementById('btn-start').style.display = 'none';
+      document.getElementById('btn-stop').style.display = 'inline-block';
+      document.getElementById('live-dot').style.opacity = '1';
+      document.getElementById('status-spinner').style.display = 'inline-block';
+      document.getElementById('status-text').textContent = 'Running...';
+      document.getElementById('status-text').style.color = '#38ef7d';
+
+      fetchSample();
+      intervalId = setInterval(() => { if (running) fetchSample(); }, getSpeed());
+
+      document.getElementById('speed-select').onchange = () => {
+        if (running) {
+          clearInterval(intervalId);
+          intervalId = setInterval(() => { if (running) fetchSample(); }, getSpeed());
+        }
+      };
+    }
+
+    function stopMonitor() {
+      running = false;
+      clearInterval(intervalId);
+      document.getElementById('btn-start').style.display = 'inline-block';
+      document.getElementById('btn-stop').style.display = 'none';
+      document.getElementById('live-dot').style.opacity = '.3';
+      document.getElementById('status-spinner').style.display = 'none';
+      document.getElementById('status-text').textContent = 'Stopped';
+      document.getElementById('status-text').style.color = '#3a6a75';
+    }
+
+    function clearHistory() {
+      stats = { total: 0, normal: 0, attack: 0 };
+      updateStats();
+      document.getElementById('history-list').innerHTML = `
+        <div class="empty-state" style="padding:30px 10px">
+          <div class="empty-icon" style="font-size:1.8rem">&#128336;</div>
+          <div class="empty-text" style="font-size:.82rem">History is empty</div>
+        </div>`;
+      document.getElementById('log-feed').textContent = 'History cleared...';
+    }
+
+    function updateStats() {
+      document.getElementById('stat-total').textContent = stats.total;
+      document.getElementById('stat-normal').textContent = stats.normal;
+      document.getElementById('stat-attack').textContent = stats.attack;
+      const rate = stats.total > 0 ? ((stats.attack / stats.total) * 100).toFixed(1) + '%' : '\u2013';
+      document.getElementById('stat-rate').textContent = rate;
+    }
+
+    async function fetchSample() {
+      try {
+        document.getElementById('status-text').textContent = 'Fetching data...';
+        const res = await fetch('/api/live_sample');
+        const data = await res.json();
+        if (!data.success) { logMsg('Error: ' + data.error, 'error'); return; }
+
+        sampleCount++;
+        stats.total++;
+        if (data.label_id === 1) stats.normal++;
+        else stats.attack++;
+
+        updateStats();
+        updateLatest(data);
+        addHistory(data);
+        logMsg(
+          '#' + sampleCount + ' \u2192 ' + data.prediction + ' (' + (data.label_id === 1 ? data.prob_normal : data.prob_attack).toFixed(2) + '%)',
+          data.label_id === 1 ? 'normal' : 'attack'
+        );
+        document.getElementById('status-text').textContent = 'Last update: ' + new Date().toLocaleTimeString();
+      } catch (e) {
+        logMsg('Connection error', 'error');
+        document.getElementById('status-text').textContent = 'Error occurred';
+      }
+    }
+
+    function updateLatest(data) {
+      document.getElementById('empty-state').style.display = 'none';
+      document.getElementById('latest-content').style.display = 'block';
+
+      const card = document.getElementById('latest-card');
+      card.classList.remove('is-attack', 'is-normal');
+      card.classList.add(data.label_id === 0 ? 'is-attack' : 'is-normal');
+
+      const verdict = document.getElementById('verdict-text');
+      verdict.className = 'verdict ' + (data.label_id === 0 ? 'attack' : 'normal');
+      verdict.textContent = data.label_id === 0 ? '\u26a0\ufe0f ATTACK DETECTED' : '\u2705 NORMAL TRAFFIC';
+
+      const conf = data.label_id === 1 ? data.prob_normal : data.prob_attack;
+      document.getElementById('conf-num').textContent = conf.toFixed(2) + '%';
+      document.getElementById('prob-normal-val').textContent = data.prob_normal.toFixed(2) + '%';
+      document.getElementById('prob-attack-val').textContent = data.prob_attack.toFixed(2) + '%';
+      document.getElementById('bar-normal').style.width = data.prob_normal + '%';
+      document.getElementById('bar-attack').style.width = data.prob_attack + '%';
+
+      const fl = document.getElementById('feat-list');
+      fl.innerHTML = '';
+      (data.contributions || []).slice(0, 5).forEach(c => {
+        const isKey = data.label_id === 0 ? c.is_attack_signal : c.is_normal_signal;
+        const dotCls = isKey ? (data.label_id === 0 ? 'feat-dot-attack' : 'feat-dot-normal') : 'feat-dot-neutral';
+        fl.innerHTML += '<div class="feat-mini-item">' +
+          '<span class="feat-dot ' + dotCls + '"></span>' +
+          '<span class="feat-mini-name">' + c.feature + '</span>' +
+          '<span class="feat-mini-val">' + (c.display_value !== undefined ? c.display_value : c.value) + '</span>' +
+          '<span class="feat-mini-pct">' + c.importance + '%</span>' +
+          '</div>';
+      });
+    }
+
+    function addHistory(data) {
+      const proto = data.proto_display || '\u2013';
+      const conf = data.label_id === 1 ? data.prob_normal : data.prob_attack;
+      const time = new Date().toLocaleTimeString();
+      const icon = data.label_id === 0 ? '\u26a0\ufe0f' : '\u2705';
+      const labelCls = data.label_id === 0 ? 'attack' : 'normal';
+      const itemCls = data.label_id === 0 ? 'hi-attack' : 'hi-normal';
+
+      const hl = document.getElementById('history-list');
+      const empty = hl.querySelector('.empty-state');
+      if (empty) empty.remove();
+
+      const item = document.createElement('div');
+      item.className = 'history-item ' + itemCls;
+      item.innerHTML =
+        '<span class="hi-icon">' + icon + '</span>' +
+        '<span class="hi-label ' + labelCls + '">' + data.prediction + '</span>' +
+        '<span class="hi-conf">' + conf.toFixed(1) + '%</span>' +
+        '<span class="hi-proto">' + proto + '</span>' +
+        '<span class="hi-time">' + time + '</span>';
+
+      hl.insertBefore(item, hl.firstChild);
+      while (hl.children.length > 30) hl.removeChild(hl.lastChild);
+    }
+
+    function logMsg(msg, type) {
+      const feed = document.getElementById('log-feed');
+      const time = new Date().toLocaleTimeString();
+      const cls = type === 'attack' ? 'log-attack' : type === 'normal' ? 'log-normal' : '';
+      feed.innerHTML += '<span class="' + cls + '">[' + time + '] ' + msg + '\n</span>';
+      feed.scrollTop = feed.scrollHeight;
+      const lines = feed.querySelectorAll('span');
+      if (lines.length > 40) lines[0].remove();
+    }
+  </script>
+</body>
+</html>

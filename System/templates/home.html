@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Home | Network AI Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Montserrat',sans-serif;color:#eaffff;background:url('/static/bg.png') center/cover no-repeat fixed;min-height:100vh}
+    .site-header{position:fixed;top:0;left:0;right:0;height:58px;z-index:9999;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(0,0,0,.75);border-bottom:1px solid rgba(0,255,255,.25);box-shadow:0 4px 10px rgba(0,0,0,.4);backdrop-filter:blur(6px)}
+    .brand{font-size:20px;font-weight:700;color:#bffcff;letter-spacing:.3px}
+    .nav a{color:#eaffff;text-decoration:none;margin-left:16px;font-weight:600;padding:6px 10px;border-radius:6px;transition:.2s}
+    .nav a:hover,.nav a.active{background:rgba(0,255,255,.3);color:#00161c}
+    .overlay{position:fixed;inset:0;background:rgba(0,10,20,.78);z-index:0}
+    .hero{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:90px 20px 60px;text-align:center}
+    .hero-badge{background:rgba(0,234,255,.15);border:1px solid rgba(0,234,255,.4);color:#00eaff;padding:6px 18px;border-radius:20px;font-size:13px;letter-spacing:1px;font-weight:600;margin-bottom:24px;text-transform:uppercase}
+    .hero h1{font-size:clamp(2rem,5vw,3.8rem);font-weight:700;color:#fff;line-height:1.15;margin-bottom:18px;text-shadow:0 0 40px rgba(0,234,255,.4)}
+    .hero h1 span{color:#00eaff}
+    .hero p{font-size:1.1rem;color:#b0d8e0;max-width:580px;line-height:1.7;margin-bottom:40px}
+    .stats-row{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:50px}
+    .stat-card{background:rgba(0,0,0,.6);border:1px solid rgba(0,255,255,.2);border-radius:14px;padding:20px 30px;min-width:160px;backdrop-filter:blur(4px)}
+    .stat-value{font-size:2rem;font-weight:700;color:#00eaff}
+    .stat-label{font-size:.8rem;color:#7fcfda;margin-top:4px;letter-spacing:.5px}
+    .action-card{background:rgba(0,0,0,.75);border:1px solid rgba(0,255,255,.25);border-radius:20px;padding:36px 40px;max-width:600px;width:100%;box-shadow:0 0 40px rgba(0,255,255,.15);backdrop-filter:blur(6px);margin-bottom:40px}
+    .action-card h2{color:#00eaff;font-size:1.4rem;margin-bottom:10px}
+    .action-card p{color:#a0ccd4;font-size:.95rem;line-height:1.65;margin-bottom:26px}
+    .steps{display:flex;flex-direction:column;gap:14px;margin-bottom:28px;text-align:left}
+    .step{display:flex;align-items:flex-start;gap:14px;background:rgba(0,255,255,.05);border-radius:10px;padding:12px 16px;border:1px solid rgba(0,255,255,.1)}
+    .step-num{background:#00eaff;color:#001a20;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0;margin-top:1px}
+    .step-text{color:#cceef4;font-size:.9rem;line-height:1.5}
+    .step-text strong{color:#fff}
+    .btn-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer;text-decoration:none;border:none;transition:all .25s;font-family:'Montserrat',sans-serif}
+    .btn-download{background:linear-gradient(135deg,#00c9ff,#00eaff);color:#001a20;box-shadow:0 4px 20px rgba(0,234,255,.35)}
+    .btn-download:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,234,255,.5)}
+    .btn-predict{background:rgba(255,255,255,.08);color:#eaffff;border:1px solid rgba(0,255,255,.35)}
+    .btn-predict:hover{background:rgba(0,255,255,.15);transform:translateY(-2px)}
+    .btn-live{background:linear-gradient(135deg,#ff416c,#ff4b2b);color:#fff;box-shadow:0 4px 20px rgba(255,65,108,.3)}
+    .btn-live:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(255,65,108,.5)}
+    .btn-live .dot{width:9px;height:9px;background:#fff;border-radius:50%;animation:pulse 1.2s infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+    .nav-cards{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;max-width:800px}
+    .nav-card{background:rgba(0,0,0,.6);border:1px solid rgba(0,255,255,.15);border-radius:14px;padding:20px 24px;min-width:140px;text-decoration:none;color:#eaffff;transition:all .25s;backdrop-filter:blur(4px);text-align:center}
+    .nav-card:hover{border-color:rgba(0,255,255,.5);background:rgba(0,255,255,.08);transform:translateY(-4px)}
+    .nav-card .icon{font-size:2rem;margin-bottom:8px;display:block}
+    .nav-card .label{font-size:.85rem;font-weight:600;color:#bffaff}
+    .dl-note{font-size:.82rem;color:#6aaab5;margin-top:10px}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">Network AI Detector</div>
+    <nav class="nav">
+      <a href="{{ url_for('home') }}" class="active">Home</a>
+      <a href="{{ url_for('predict_page') }}">Predict</a>
+      <a href="{{ url_for('features_page') }}">Features</a>
+      <a href="{{ url_for('live_page') }}">&#128308; Live</a>
+      <a href="{{ url_for('results') }}">Results</a>
+      <a href="{{ url_for('about_page') }}">About</a>
+    </nav>
+  </header>
+
+  <div class="overlay"></div>
+
+  <div class="hero">
+    <div class="hero-badge">XGBoost &middot; NSL-KDD &middot; 99.92% Accuracy</div>
+
+    <h1>Network Traffic<br><span>Anomaly Detection</span></h1>
+    <p>An AI-powered system that analyzes network traffic in real time and classifies it as a normal connection or a potential attack.</p>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value">{{ "{:,}".format(dataset_size) }}</div>
+        <div class="stat-label">Dataset Rows</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:#38ef7d">{{ "{:,}".format(normal_count) }}</div>
+        <div class="stat-label">Normal Traffic</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:#f45c43">{{ "{:,}".format(attack_count) }}</div>
+        <div class="stat-label">Attack Traffic</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">99.92%</div>
+        <div class="stat-label">Accuracy</div>
+      </div>
+    </div>
+
+    <div class="action-card">
+      <h2>&#128640; Analyze Traffic</h2>
+      <p>Download a random traffic sample from the dataset, upload it to the predictor, and instantly see whether it is an attack or normal — along with <strong>which features drove the decision</strong>.</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text"><strong>Download a sample</strong> — Get a random row from the dataset as a CSV file</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text"><strong>Upload the file</strong> — Go to the Predict page and upload the CSV</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text"><strong>View the result</strong> — See Attack / Normal and the key features that determined it</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <a href="{{ url_for('download_sample') }}" class="btn btn-download">
+          &#11015; Download Random Sample (CSV)
+        </a>
+        <a href="{{ url_for('predict_page') }}" class="btn btn-predict">
+          &#128194; Go to Predict
+        </a>
+      </div>
+      <div class="dl-note">* Every click downloads a different random row from the dataset</div>
+    </div>
+
+    <a href="{{ url_for('live_page') }}" class="btn btn-live" style="margin-bottom:40px">
+      <span class="dot"></span>
+      Live Monitoring
+    </a>
+
+    <div class="nav-cards">
+      <a href="{{ url_for('predict_page') }}" class="nav-card">
+        <span class="icon">&#128269;</span>
+        <span class="label">Predict</span>
+      </a>
+      <a href="{{ url_for('live_page') }}" class="nav-card">
+        <span class="icon">&#128225;</span>
+        <span class="label">Live</span>
+      </a>
+      <a href="{{ url_for('features_page') }}" class="nav-card">
+        <span class="icon">&#128202;</span>
+        <span class="label">Features</span>
+      </a>
+      <a href="{{ url_for('results') }}" class="nav-card">
+        <span class="icon">&#127942;</span>
+        <span class="label">Results</span>
+      </a>
+      <a href="{{ url_for('about_page') }}" class="nav-card">
+        <span class="icon">&#8505;&#65039;</span>
+        <span class="label">About</span>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

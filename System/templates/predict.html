@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Predict | Network AI Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Montserrat',sans-serif;color:#eaffff;background:url('/static/bg.png') center/cover no-repeat fixed}
+    .site-header{position:fixed;top:0;left:0;right:0;height:58px;z-index:9999;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(0,0,0,.75);border-bottom:1px solid rgba(0,255,255,.25);box-shadow:0 4px 10px rgba(0,0,0,.4);backdrop-filter:blur(6px)}
+    .brand{font-size:20px;font-weight:700;color:#bffcff;letter-spacing:.3px}
+    .nav a{color:#eaffff;text-decoration:none;margin-left:16px;font-weight:600;padding:6px 10px;border-radius:6px;transition:.2s}
+    .nav a:hover,.nav a.active{background:rgba(0,255,255,.3);color:#00161c}
+    .overlay{position:fixed;inset:0;background:rgba(0,10,20,.75);z-index:0}
+    .container{position:relative;z-index:1;width:min(980px,90vw);margin:90px auto 70px}
+    .tabs{display:flex;gap:0;margin-bottom:0}
+    .tab-btn{padding:13px 28px;font-size:.95rem;font-weight:600;cursor:pointer;border:none;border-radius:12px 12px 0 0;font-family:'Montserrat',sans-serif;transition:.2s}
+    .tab-btn.active{background:rgba(0,0,0,.82);color:#00eaff;border-top:2px solid #00eaff;border-left:1px solid rgba(0,255,255,.2);border-right:1px solid rgba(0,255,255,.2)}
+    .tab-btn:not(.active){background:rgba(0,0,0,.4);color:#7fbfca;border:1px solid transparent}
+    .tab-btn:not(.active):hover{background:rgba(0,0,0,.6);color:#bffaff}
+    .panel{background:rgba(0,0,0,.82);padding:28px;border-radius:0 14px 14px 14px;box-shadow:0 0 22px rgba(0,255,255,.2);backdrop-filter:blur(4px);border:1px solid rgba(0,255,255,.2)}
+    h1{margin-bottom:20px;text-align:center;color:#00eaff;font-weight:700;font-size:1.7rem}
+    .info-box{background:#f0f4ff;color:#002b33;border-left:4px solid #00eaff;padding:14px;margin-bottom:24px;border-radius:5px;font-size:.9rem}
+    .alert{padding:14px;border-radius:8px;margin-bottom:18px}
+    .alert-error{background:#ffebee;color:#c62828;border-left:4px solid #c62828}
+    .upload-zone{border:2px dashed rgba(0,255,255,.4);border-radius:14px;padding:50px 30px;text-align:center;cursor:pointer;transition:.3s;background:rgba(0,255,255,.03);position:relative;margin-bottom:20px}
+    .upload-zone:hover,.upload-zone.drag-over{border-color:#00eaff;background:rgba(0,255,255,.08)}
+    .upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+    .upload-icon{font-size:3rem;margin-bottom:12px}
+    .upload-title{font-size:1.1rem;font-weight:600;color:#00eaff;margin-bottom:6px}
+    .upload-sub{font-size:.85rem;color:#7fbfca}
+    .file-selected{display:none;background:rgba(0,255,255,.1);border-radius:8px;padding:10px 16px;margin-top:12px;color:#00eaff;font-weight:600;font-size:.9rem}
+    .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+    .btn{padding:13px 26px;font-size:1rem;font-weight:600;border:none;border-radius:10px;cursor:pointer;transition:all .25s;font-family:'Montserrat',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+    .btn-primary{background:#00eaff;color:#012b34}
+    .btn-primary:hover{background:#00ffff;transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,255,255,.3)}
+    .btn-secondary{background:rgba(255,255,255,.08);color:#eaffff;border:1px solid rgba(0,255,255,.3)}
+    .btn-secondary:hover{background:rgba(255,255,255,.15)}
+    .btn-green{background:#4caf50;color:#fff}
+    .btn-green:hover{background:#43a047}
+    .btn-red{background:#f44336;color:#fff}
+    .btn-red:hover{background:#e53935}
+    .btn-download{background:linear-gradient(135deg,#00c9ff,#00eaff);color:#001a20}
+    .btn-download:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,255,255,.4)}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-bottom:26px}
+    .form-group{display:flex;flex-direction:column}
+    label{font-weight:600;margin-bottom:7px;color:#bffaff;font-size:.88rem}
+    input,select{padding:12px;border:2px solid #00eaff;border-radius:8px;font-size:1rem;transition:.3s;background:rgba(16,24,30,.85);color:#eaffff;font-family:'Montserrat',sans-serif}
+    input:focus,select:focus{outline:none;border-color:#00ffff;box-shadow:0 0 0 3px rgba(0,255,255,.2)}
+    .download-hint{background:rgba(0,255,255,.07);border:1px solid rgba(0,255,255,.2);border-radius:10px;padding:16px 20px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+    .hint-text{font-size:.88rem;color:#a0d8e4;line-height:1.5}
+    .hint-text strong{color:#00eaff}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">Network AI Detector</div>
+    <nav class="nav">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('predict_page') }}" class="active">Predict</a>
+      <a href="{{ url_for('features_page') }}">Features</a>
+      <a href="{{ url_for('live_page') }}">&#128308; Live</a>
+      <a href="{{ url_for('results') }}">Results</a>
+      <a href="{{ url_for('about_page') }}">About</a>
+    </nav>
+  </header>
+
+  <div class="overlay"></div>
+
+  <div class="container">
+    <h1>Network Traffic Analysis</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('file')">&#128194; Upload CSV File</button>
+      <button class="tab-btn" onclick="switchTab('manual')">&#9998; Manual Entry</button>
+    </div>
+
+    <div class="panel" id="panel-file">
+      <div class="download-hint">
+        <div class="hint-text">
+          <strong>Step 1:</strong> Download a random traffic sample from the Home page, then upload it here for analysis.
+        </div>
+        <a href="{{ url_for('download_sample') }}" class="btn btn-download">
+          &#11015; Download Sample
+        </a>
+      </div>
+
+      <form method="POST" action="{{ url_for('predict_file') }}" enctype="multipart/form-data">
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" name="csv_file" id="csv_file" accept=".csv" onchange="fileSelected(this)">
+          <div class="upload-icon">&#128196;</div>
+          <div class="upload-title">Drag &amp; drop your CSV file here</div>
+          <div class="upload-sub">or click to browse &middot; .csv files only</div>
+          <div class="file-selected" id="file-selected-label">&#9989; File selected: </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">&#128269; Analyze Traffic</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel" id="panel-manual" style="display:none">
+      <div class="info-box">
+        <strong>Instructions:</strong> Enter the 10 parameters below or load example data using the buttons.
+      </div>
+
+      <form method="POST" action="{{ url_for('predict_page') }}">
+        <div class="form-grid">
+          {% for feature in features %}
+          <div class="form-group">
+            <label for="{{ feature }}">
+              {{ feature }}
+              {% if feature == 'protocoltype' %}<small>(tcp / udp / icmp)</small>{% endif %}
+            </label>
+            {% if feature == 'protocoltype' %}
+            <select id="{{ feature }}" name="{{ feature }}" required>
+              <option value="">Select protocol</option>
+              <option value="tcp">TCP (1)</option>
+              <option value="udp">UDP (2)</option>
+              <option value="icmp">ICMP (0)</option>
+            </select>
+            {% else %}
+            <input type="number" id="{{ feature }}" name="{{ feature }}" step="any" required placeholder="Enter value">
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-green" onclick="loadNormalExample()">&#9989; Normal Example</button>
+          <button type="button" class="btn btn-red" onclick="loadAttackExample()">&#9888; Attack Example</button>
+          <button type="submit" class="btn btn-primary">&#128269; Analyze Traffic</button>
+          <button type="reset" class="btn btn-secondary">&#128465; Clear</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      document.getElementById('panel-file').style.display = tab === 'file' ? 'block' : 'none';
+      document.getElementById('panel-manual').style.display = tab === 'manual' ? 'block' : 'none';
+      document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', (tab === 'file') ? i === 0 : i === 1);
+      });
+    }
+
+    function fileSelected(input) {
+      const label = document.getElementById('file-selected-label');
+      if (input.files.length > 0) {
+        label.style.display = 'block';
+        label.textContent = '\u2705 File selected: ' + input.files[0].name;
+        document.getElementById('upload-zone').style.borderColor = '#00eaff';
+        document.getElementById('upload-zone').style.background = 'rgba(0,255,255,.1)';
+      }
+    }
+
+    const zone = document.getElementById('upload-zone');
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        document.getElementById('csv_file').files = e.dataTransfer.files;
+        fileSelected(document.getElementById('csv_file'));
+      }
+    });
+
+    async function loadRandomExample(labelType) {
+      const btn = labelType === 'normal'
+        ? document.querySelector('.btn-green')
+        : document.querySelector('.btn-red');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '⏳ Loading...';
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/api/random_example?label=${labelType}`);
+        const json = await res.json();
+        if (!json.success) { alert('Error: ' + json.error); return; }
+        const d = json.data;
+        const fields = ['srcbytes','lastflag','count','dsthostsrvcount',
+                        'dsthostsrvserrorrate','dstbytes','diffsrvrate',
+                        'loggedin','dsthostsamesrcportrate'];
+        fields.forEach(f => {
+          const el = document.getElementById(f);
+          if (el) el.value = d[f] !== undefined ? d[f] : '';
+        });
+        const proto = document.getElementById('protocoltype');
+        if (proto) proto.value = json.proto_display;
+      } catch(e) {
+        alert('Request failed: ' + e.message);
+      } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    function loadNormalExample() { loadRandomExample('normal'); }
+    function loadAttackExample() { loadRandomExample('attack'); }
+  </script>
+</body>
+</html>
